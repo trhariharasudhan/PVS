@@ -24,6 +24,11 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // pre-rendered hero frames: cache for a year (rename the folder when frames change)
+        source: '/hero/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
         source: '/(.*)',
         headers: [
           {

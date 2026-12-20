@@ -43,13 +43,14 @@
     line-height: 1.7;
   }
 
-  /* clip (not hidden) stops sideways scrolling on phones without breaking position: sticky */
-  html {
+  /* Stop sideways scrolling on phones. Must be `clip` on BOTH: `hidden` on body (with html
+     not `visible`) turns body into its own scroll box and breaks the sticky hero story. */
+  html,
+  body {
     overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
     background-color: #fbf7ee;
     color: #241613;
   }

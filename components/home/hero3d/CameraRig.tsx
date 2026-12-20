@@ -5,6 +5,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
 import { SCENES } from "./sceneConfig";
 import { lerp, range, smooth, smoother, type ProgressStore } from "./math";
+import { isHeroCapture } from "./capture";
 
 type Key = { p: number; pos: [number, number, number]; tgt: [number, number, number] };
 
@@ -90,10 +91,13 @@ export function CameraRig({ progress, framing }: Props) {
     }
 
     // Handheld feel: a very slow, tiny drift so the frame is never perfectly frozen.
-    const t = performance.now() / 1000;
-    st.pos.x += Math.sin(t * 0.31) * 0.035;
-    st.pos.y += Math.sin(t * 0.23 + 1.3) * 0.022;
-    st.tgt.x += Math.sin(t * 0.19 + 0.4) * 0.012;
+    const snap = isHeroCapture();
+    if (!snap) {
+      const t = performance.now() / 1000;
+      st.pos.x += Math.sin(t * 0.31) * 0.035;
+      st.pos.y += Math.sin(t * 0.23 + 1.3) * 0.022;
+      st.tgt.x += Math.sin(t * 0.19 + 0.4) * 0.012;
+    }
 
     // Portrait screens: same shot, pulled back so the subject fits the narrow frame,
     // and aimed lower so the subject sits in the top half (text lives at the bottom).
@@ -106,7 +110,7 @@ export function CameraRig({ progress, framing }: Props) {
     }
 
     // Critically-damped follow: smooth even if the scroll jumps, fully reversible.
-    if (!st.initialised) {
+    if (!st.initialised || snap) {
       camera.position.copy(st.pos);
       st.curTgt.copy(st.tgt);
       st.initialised = true;

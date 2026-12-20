@@ -10,6 +10,8 @@ import type { ProgressStore } from "./math";
 import { useI18n } from "@/i18n/I18nProvider";
 import { HeroCtas } from "./HeroCtas";
 import { FoldSteps } from "./FoldSteps";
+import { isHeroCapture } from "./capture";
+import { HeroFrames } from "./HeroFrames";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -55,6 +57,7 @@ export function HeroScrollStory({ quality, onFatal }: Props) {
   const [active, setActive] = useState(true);
   const [ready, setReady] = useState(false);
   const [framing, setFraming] = useState(0);
+  const [capture] = useState(isHeroCapture);
 
   // Master timeline
   useIsoLayoutEffect(() => {
@@ -81,6 +84,11 @@ export function HeroScrollStory({ quality, onFatal }: Props) {
       });
     }, el);
     return () => ctx.revert();
+  }, [progress]);
+
+  // Capture mode: the render script drives progress directly.
+  useEffect(() => {
+    if (isHeroCapture()) (window as unknown as { __pvsProgress: ProgressStore }).__pvsProgress = progress;
   }, [progress]);
 
   // Only render WebGL while the hero is on screen.
@@ -114,10 +122,16 @@ export function HeroScrollStory({ quality, onFatal }: Props) {
     >
       <div className="sticky top-0 h-[100svh] w-full overflow-hidden">
         {/* 3D canvas */}
-        <div className="absolute inset-0">
-          <CanvasErrorBoundary onError={onFatal}>
-            <HeroCanvas progress={progress} quality={quality} active={active} framing={framing} onReady={onReady} onFatal={onFatal} />
-          </CanvasErrorBoundary>
+        <div className="absolute inset-0" data-hero-canvas>
+          {capture ? (
+            // live 3D: only used to render the frames (scripts/render-hero-frames.py)
+            <CanvasErrorBoundary onError={onFatal}>
+              <HeroCanvas progress={progress} quality={quality} active={active} framing={framing} onReady={onReady} onFatal={onFatal} />
+            </CanvasErrorBoundary>
+          ) : (
+            // what visitors see: the same story as pre-rendered frames — smooth on every device
+            <HeroFrames progress={progress} onReady={onReady} />
+          )}
         </div>
 
         {/* Legibility gradient for the text column */}

@@ -4,31 +4,40 @@ import { useCallback, useEffect, useState } from "react";
 import { QUALITY, type QualitySettings } from "./sceneConfig";
 import { HeroFallback } from "./HeroFallback";
 import { HeroScrollStory } from "./HeroScrollStory";
-import { canRun3d } from "@/lib/device";
+
+/** The scroll story plays pre-rendered frames (no WebGL needed): only reduced-motion and data-saver get the static hero. */
+function canRunStory(): boolean {
+  try {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+    const c = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    return !c?.saveData;
+  } catch {
+    return false;
+  }
+}
+import { isHeroCapture } from "./capture";
 
 /**
  * Homepage hero entry point.
  *
- * Decides BEFORE first paint (tiny inline script) whether this device gets the 3D
- * scroll story or the static hero, so there is no flash/jump between the two:
- *   - prefers-reduced-motion      → static
- *   - no WebGL                    → static
- *   - data-saver / ≤2 GB / ≤2 CPU → static
- * The static hero is always in the server HTML (SEO + no-JS), hidden by CSS when
- * 3D is chosen. If WebGL later fails (context lost / render error) we fall back.
+ * Decides BEFORE first paint (tiny inline script) whether this device gets the scroll
+ * story or the static hero, so there is no flash/jump between the two:
+ *   - prefers-reduced-motion → static
+ *   - data-saver             → static
+ * The story plays pre-rendered frames (HeroFrames), so it needs no WebGL and three.js is
+ * never downloaded by visitors. The static hero is always in the server HTML (SEO + no-JS).
  */
 
 const DECIDE_SCRIPT = `(function(){try{
 var d=document.documentElement,n=navigator;
+if(/[?&]heroCapture=1/.test(location.search)){d.setAttribute('data-hero3d','1');return;}
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 var c=n.connection;if(c&&c.saveData)return;
-if((n.deviceMemory&&n.deviceMemory<=2)||(n.hardwareConcurrency&&n.hardwareConcurrency<=2))return;
-var cv=document.createElement('canvas');var gl=cv.getContext('webgl2')||cv.getContext('webgl');if(!gl)return;
-var l=gl.getExtension('WEBGL_lose_context');if(l)l.loseContext();
 d.setAttribute('data-hero3d','1');
 }catch(e){}})();`;
 
 function pickQuality(): QualitySettings {
+  if (isHeroCapture()) return QUALITY.high;
   const w = window.innerWidth;
   if (w < 768) return QUALITY.low;
   if (w < 1280) return QUALITY.medium;
@@ -46,7 +55,7 @@ export function HeroExperience() {
 
   useEffect(() => {
     const root = document.documentElement;
-    if (root.getAttribute("data-hero3d") !== "1" && canRun3d()) root.setAttribute("data-hero3d", "1");
+    if (root.getAttribute("data-hero3d") !== "1" && (canRunStory() || isHeroCapture())) root.setAttribute("data-hero3d", "1");
     if (root.getAttribute("data-hero3d") === "1") setQuality(pickQuality());
 
     // Respect a reduced-motion change made while the page is open.
