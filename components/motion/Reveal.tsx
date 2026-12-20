@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, type ElementType, type ReactNode } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, type ElementType, type ReactNode } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -70,11 +70,14 @@ export function Reveal({ children, as: Tag = "div", variant = "up", delay = 0, c
 export function SplitWords({ text, className }: { text: string; className?: string }) {
   return (
     <span className={className}>
-      {text.split(" ").map((w, i) => (
-        <span key={i} data-word className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
-          <span className="inline-block">{w}</span>
-          {i < text.split(" ").length - 1 ? " " : ""}
-        </span>
+      {/* a normal space BETWEEN the word boxes (not a no-break space inside them), so long headlines wrap on phones */}
+      {text.split(" ").map((w, i, all) => (
+        <Fragment key={i}>
+          <span data-word className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em]">
+            <span className="inline-block">{w}</span>
+          </span>
+          {i < all.length - 1 ? " " : null}
+        </Fragment>
       ))}
     </span>
   );

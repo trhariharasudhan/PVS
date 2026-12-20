@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Copy, FileText, ImagePlus, Loader2, MessageCircle, Phone, Store, Truck, Users, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Copy, FileText, ImagePlus, Loader2, MessageCircle, Minus, Palette, Phone, Plus, Store, Truck, Users, X, Zap } from "lucide-react";
 import { siteConfig, getWhatsAppLink } from "@/config/site";
 import { OCCASION_IDS, SAREE_TYPE_IDS, SILK_OPTIONS, SWATCHES, ZARI_OPTIONS } from "@/data/business";
 import { submitCustomOrder, type CustomerSegment, type CustomOrderSpec } from "@/lib/api/customOrders";
@@ -298,6 +298,232 @@ function ColourField({ id, label, value, onChange }: { id: string; label: string
 /* ------------------------------------------------------------------ */
 /* Builder                                                             */
 /* ------------------------------------------------------------------ */
+/* Quick order: one short page                                         */
+/* ------------------------------------------------------------------ */
+
+interface QuickProps {
+  s: FormState;
+  set: <K extends keyof FormState>(k: K, v: FormState[K]) => void;
+  setDesign: (d: SareeDesign) => void;
+  errors: Errors;
+  submitting: boolean;
+  submitError: string | null;
+  waFallback: string;
+  onSubmit: () => void;
+  onCustomise: () => void;
+}
+
+function QuickOrder({ s, set, setDesign, errors, submitting, submitError, waFallback, onSubmit, onCustomise }: QuickProps) {
+  const { t } = useI18n();
+  const o = t.options;
+  const q = t.order.quick;
+  const choices = useMemo(
+    () => [
+      ...PRESET_IDS.map((id) => ({ key: `p-${id}`, design: PRESETS[id], name: t.presets[id].name, note: t.presets[id].note })),
+      ...REGION_IDS.map((id) => {
+        const r = t.regions.items.find((x) => x.id === id);
+        return { key: `r-${id}`, design: REGION_DESIGNS[id], name: fmt(q.inspired, { name: r?.name ?? id }), note: r?.place ?? "" };
+      }),
+    ],
+    [t, q.inspired],
+  );
+  const current = JSON.stringify(s.design);
+  const Step = ({ n, title }: { n: number; title: string }) => (
+    <h2 className="flex items-center gap-3 font-serif text-2xl sm:text-3xl text-heritage-brown-950">
+      <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-silk-red-700 text-sm font-sans font-semibold text-ivory-50">{n}</span>
+      {title}
+    </h2>
+  );
+
+  return (
+    <form
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+      className="space-y-10"
+    >
+      {/* honeypot */}
+      <div className="absolute -left-[9999px]" aria-hidden="true">
+        <label>
+          Website
+          <input tabIndex={-1} autoComplete="off" value={s.website} onChange={(e) => set("website", e.target.value)} />
+        </label>
+      </div>
+
+      {/* 1 — design */}
+      <section className="space-y-4">
+        <Step n={1} title={q.pickDesign} />
+        <p className="text-sm text-heritage-brown-600">{q.pickDesignHint}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {choices.map((c) => {
+            const on = JSON.stringify(c.design) === current;
+            return (
+              <button
+                key={c.key}
+                type="button"
+                onClick={() => setDesign(c.design)}
+                aria-pressed={on}
+                className={`group relative text-left rounded-2xl border bg-white p-2 transition-all ${
+                  on ? "border-silk-red-700 ring-2 ring-silk-red-700/20" : "border-heritage-brown-200 hover:border-gold-500"
+                }`}
+              >
+                {on && (
+                  <span className="absolute right-2.5 top-2.5 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full bg-silk-red-700 text-ivory-50">
+                    <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                  </span>
+                )}
+                <div className="overflow-hidden rounded-xl bg-ivory-100">
+                  <SareeFlat design={c.design} variant="fold" label={c.name} className="w-full transition-transform duration-500 group-hover:scale-[1.03]" />
+                </div>
+                <p className="mt-2 px-1 text-sm font-semibold leading-snug text-heritage-brown-950">{c.name}</p>
+                <p className="px-1 pb-1 text-[11px] leading-snug text-heritage-brown-600 line-clamp-2">{c.note}</p>
+              </button>
+            );
+          })}
+        </div>
+        <button type="button" onClick={onCustomise} className="inline-flex items-center gap-2 text-sm font-semibold text-silk-red-700 underline underline-offset-4">
+          <Palette className="w-4 h-4" aria-hidden="true" /> {q.customise}
+        </button>
+      </section>
+
+      {/* 2 — saree type & quantity */}
+      <section className="space-y-5">
+        <Step n={2} title={q.typeQty} />
+        <Field id="q_saree_type" label={t.order.sareeType} error={errors.sareeType}>
+          <div className="flex flex-wrap gap-2">
+            {SAREE_TYPE_IDS.map((id) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => set("sareeType", id)}
+                aria-pressed={s.sareeType === id}
+                className={`rounded-full border px-4 py-2.5 text-sm transition-all ${
+                  s.sareeType === id ? "border-silk-red-700 bg-silk-red-700 text-ivory-50" : "border-heritage-brown-200 bg-white text-heritage-brown-900 hover:border-gold-500"
+                }`}
+              >
+                {o.sareeTypes[id]}
+              </button>
+            ))}
+          </div>
+        </Field>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field id="q_quantity" label={t.order.quantity} error={errors.quantity}>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label={q.less}
+                onClick={() => set("quantity", Math.max(1, (s.quantity || 1) - 1))}
+                className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-heritage-brown-200 bg-white"
+              >
+                <Minus className="w-4 h-4" aria-hidden="true" />
+              </button>
+              <input
+                id="q_quantity"
+                type="number"
+                inputMode="numeric"
+                min={1}
+                className={`${inputCls} text-center !w-24`}
+                value={s.quantity}
+                onChange={(e) => set("quantity", Math.max(0, parseInt(e.target.value || "0", 10)))}
+              />
+              <button
+                type="button"
+                aria-label={q.more}
+                onClick={() => set("quantity", (s.quantity || 0) + 1)}
+                className="inline-flex h-12 w-12 items-center justify-center rounded-xl border border-heritage-brown-200 bg-white"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+          </Field>
+          <Field id="q_needed_by" label={`${t.order.neededBy} (${t.common.optional})`} error={errors.needed_by}>
+            <input id="q_needed_by" type="date" className={inputCls} value={s.needed_by} onChange={(e) => set("needed_by", e.target.value)} />
+          </Field>
+        </div>
+      </section>
+
+      {/* 3 — details */}
+      <section className="space-y-5">
+        <Step n={3} title={q.details} />
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t.order.whoTitle}>
+          {SEGMENTS.map(({ id, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={s.segment === id}
+              onClick={() => set("segment", id)}
+              className={`inline-flex items-center gap-2 rounded-full border px-4 py-2.5 text-sm transition-all ${
+                s.segment === id ? "border-silk-red-700 bg-silk-red-50 text-silk-red-800 font-semibold" : "border-heritage-brown-200 bg-white text-heritage-brown-800"
+              }`}
+            >
+              <Icon className="w-4 h-4" aria-hidden="true" /> {o.segments[id].title}
+            </button>
+          ))}
+        </div>
+        <div className="grid sm:grid-cols-2 gap-4">
+          <Field id="q_name" label={t.order.name} error={errors.contact_name}>
+            <input id="q_name" autoComplete="name" className={inputCls} value={s.contact_name} onChange={(e) => set("contact_name", e.target.value)} />
+          </Field>
+          <Field id="q_phone" label={q.phone} error={errors.phone}>
+            <input id="q_phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+91" className={inputCls} value={s.phone} onChange={(e) => set("phone", e.target.value)} />
+          </Field>
+          <Field id="q_city" label={`${t.order.city} (${t.common.optional})`}>
+            <input id="q_city" autoComplete="address-level2" className={inputCls} value={s.city} onChange={(e) => set("city", e.target.value)} />
+          </Field>
+          {s.segment !== "INDIVIDUAL" && (
+            <Field id="q_business" label={t.order.business} error={errors.business_name}>
+              <input id="q_business" autoComplete="organization" className={inputCls} value={s.business_name} onChange={(e) => set("business_name", e.target.value)} />
+            </Field>
+          )}
+        </div>
+        <Field id="q_notes" label={`${q.notes} (${t.common.optional})`}>
+          <textarea id="q_notes" rows={3} className={inputCls} placeholder={q.notesPlaceholder} value={s.notes} onChange={(e) => set("notes", e.target.value)} />
+        </Field>
+      </section>
+
+      {submitError && (
+        <div role="alert" className="rounded-2xl border border-silk-red-200 bg-silk-red-50 p-4 text-sm text-silk-red-800">
+          <p>{submitError}</p>
+          <a href={waFallback} target="_blank" rel="noopener noreferrer" className="mt-3 inline-flex items-center gap-2 font-semibold underline">
+            <MessageCircle className="w-4 h-4" aria-hidden="true" /> {t.common.sendOnWhatsapp}
+          </a>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <button
+          type="submit"
+          disabled={submitting}
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-silk-red-700 hover:bg-heritage-brown-950 disabled:opacity-60 text-ivory-50 px-7 py-4 text-base font-semibold transition-colors"
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" /> {t.common.sending}
+            </>
+          ) : (
+            <>
+              {t.order.sendRequest} <ArrowRight className="w-5 h-5" aria-hidden="true" />
+            </>
+          )}
+        </button>
+        <p className="text-center text-xs text-heritage-brown-600">{t.order.noCommitment}</p>
+        <a
+          href={waFallback}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="w-full inline-flex items-center justify-center gap-2 rounded-full border border-heritage-brown-300 bg-white px-7 py-3.5 text-sm font-semibold text-heritage-brown-900"
+        >
+          <MessageCircle className="w-4 h-4" aria-hidden="true" /> {q.orWhatsapp}
+        </a>
+      </div>
+    </form>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 
 export function OrderBuilder() {
   const { t } = useI18n();
@@ -305,6 +531,8 @@ export function OrderBuilder() {
   const [s, setS] = useState<FormState>(EMPTY);
   const [files, setFiles] = useState<File[]>([]);
   const [step, setStep] = useState(0);
+  /** "quick" = one short page (pick a design, type & quantity, your details); "full" = the 6-step designer. */
+  const [mode, setMode] = useState<"quick" | "full">("quick");
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -388,7 +616,7 @@ export function OrderBuilder() {
   };
 
   const submit = async () => {
-    const e = validate(5, s, t);
+    const e = mode === "quick" ? { ...validate(1, s, t), ...validate(5, s, t) } : validate(5, s, t);
     if (Object.keys(e).length) {
       setErrors(e);
       return;
@@ -453,7 +681,56 @@ export function OrderBuilder() {
 
   return (
     <div ref={topRef} className="scroll-mt-28 grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-      <div className="lg:col-span-7">
+      {/* min-w-0: grid children must be allowed to shrink, or the stepper pushes the page wider than a phone */}
+      <div className="lg:col-span-7 min-w-0">
+        {/* Quick order vs full designer */}
+        <div role="tablist" aria-label={t.order.quick.modeLabel} className="mb-8 grid grid-cols-2 gap-2 rounded-2xl bg-heritage-brown-100/70 p-1.5">
+          {(
+            [
+              { id: "quick", icon: Zap, title: t.order.quick.tab, sub: t.order.quick.tabSub },
+              { id: "full", icon: Palette, title: t.order.quick.tabFull, sub: t.order.quick.tabFullSub },
+            ] as const
+          ).map(({ id, icon: Icon, title, sub }) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={mode === id}
+              onClick={() => {
+                setMode(id);
+                setErrors({});
+              }}
+              className={`flex items-start gap-2.5 rounded-xl px-3 py-3 text-left transition-all ${
+                mode === id ? "bg-white shadow-sm ring-1 ring-heritage-brown-200" : "text-heritage-brown-700 hover:bg-white/60"
+              }`}
+            >
+              <Icon className={`mt-0.5 w-5 h-5 shrink-0 ${mode === id ? "text-silk-red-700" : "text-heritage-brown-500"}`} aria-hidden="true" />
+              <span>
+                <span className="block text-sm font-semibold text-heritage-brown-950">{title}</span>
+                <span className="block text-xs text-heritage-brown-600">{sub}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+
+        {mode === "quick" ? (
+          <QuickOrder
+            s={s}
+            set={set}
+            setDesign={(d) => setS((p) => ({ ...p, design: { ...d } }))}
+            errors={errors}
+            submitting={submitting}
+            submitError={submitError}
+            waFallback={waFallback}
+            onSubmit={submit}
+            onCustomise={() => {
+              setMode("full");
+              setStep(2);
+              topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+            }}
+          />
+        ) : (
+        <>
         {/* Stepper */}
         <ol className="flex items-center gap-2 overflow-x-auto pb-2" aria-label={t.order.stepsLabel}>
           {t.order.steps.map((label, i) => (
@@ -821,10 +1098,12 @@ export function OrderBuilder() {
             </button>
           </div>
         </form>
+        </>
+        )}
       </div>
 
       {/* Live preview + summary */}
-      <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-5" aria-label={t.order.previewTitle}>
+      <aside className="lg:col-span-5 min-w-0 lg:sticky lg:top-28 space-y-5" aria-label={t.order.previewTitle}>
         <div className="rounded-3xl bg-heritage-brown-950 p-4 sm:p-5">
           <p className="text-[11px] tracking-[0.25em] uppercase text-gold-300 mb-3">{t.order.previewTitle}</p>
           <div className="[&_p.text-heritage-brown-600]:text-ivory-300/80">

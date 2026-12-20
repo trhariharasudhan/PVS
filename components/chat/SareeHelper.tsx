@@ -75,7 +75,7 @@ export function SareeHelper() {
     <>
       {/* Launchers */}
       <div
-        className={`fixed bottom-5 right-5 z-40 flex flex-col items-end gap-3 transition-all duration-500 ${
+        className={`fixed bottom-4 right-4 sm:bottom-5 sm:right-5 z-40 flex flex-col items-end gap-2 sm:gap-3 transition-all duration-500 ${
           visible || open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 pointer-events-none"
         }`}
       >
@@ -83,11 +83,13 @@ export function SareeHelper() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="group inline-flex items-center gap-2 rounded-full bg-gold-500 hover:bg-gold-400 text-heritage-brown-950 pl-4 pr-5 h-12 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)] text-sm font-semibold"
+            className="group inline-flex items-center justify-center gap-2 rounded-full bg-gold-500 hover:bg-gold-400 text-heritage-brown-950 w-12 sm:w-auto sm:pl-4 sm:pr-5 h-12 shadow-[0_12px_30px_-12px_rgba(0,0,0,0.6)] text-sm font-semibold"
             aria-haspopup="dialog"
+            aria-label={c.launcher}
             tabIndex={visible ? 0 : -1}
           >
-            <Sparkles className="w-4 h-4" aria-hidden="true" /> {c.launcher}
+            {/* phones: icon only, so the bubble never covers form buttons */}
+            <Sparkles className="w-5 h-5 sm:w-4 sm:h-4" aria-hidden="true" /> <span className="hidden sm:inline">{c.launcher}</span>
           </button>
         )}
         <a

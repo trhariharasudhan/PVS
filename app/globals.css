@@ -43,6 +43,11 @@
     line-height: 1.7;
   }
 
+  /* clip (not hidden) stops sideways scrolling on phones without breaking position: sticky */
+  html {
+    overflow-x: clip;
+  }
+
   body {
     overflow-x: hidden;
     background-color: #fbf7ee;
