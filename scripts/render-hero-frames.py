@@ -10,8 +10,8 @@ import asyncio, os, sys
 from playwright.async_api import async_playwright
 
 PRESETS = {
-    "desktop": dict(viewport={"width": 1600, "height": 900}, scale=0.8),   # → 1280×720
-    "mobile": dict(viewport={"width": 450, "height": 900}, scale=1.6),     # → 720×1440
+    "desktop": dict(viewport={"width": 1600, "height": 900}, scale=1.2),   # → 1920×1080
+    "mobile": dict(viewport={"width": 450, "height": 900}, scale=2.0),     # → 900×1800
 }
 HIDE = """
 [data-hero-story] [data-hero-canvas] ~ * { display: none !important; }
@@ -27,7 +27,7 @@ async def main(kind, n, out, start=0, end=None):
                                     args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
         ctx = await b.new_context(viewport=cfg["viewport"], device_scale_factor=cfg["scale"])
         pg = await ctx.new_page()
-        await pg.goto("http://localhost:3100/?heroCapture=1", wait_until="networkidle", timeout=120000)
+        await pg.goto(os.environ.get("HERO_URL", "http://localhost:3100") + "/?heroCapture=1", wait_until="networkidle", timeout=120000)
         await pg.add_style_tag(content=HIDE)
         await pg.wait_for_function("window.__pvsProgress !== undefined", timeout=60000)
         await pg.wait_for_timeout(9000)  # textures + first frames

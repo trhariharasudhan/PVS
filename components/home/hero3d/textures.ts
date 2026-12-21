@@ -101,6 +101,29 @@ function spacedText(ctx: CanvasRenderingContext2D, text: string, cx: number, y: 
 /* Wood                                                                */
 /* ------------------------------------------------------------------ */
 
+/** Wound silk yarn: many fine parallel threads with tiny lustre variations (for rollers / pirns). */
+export function createYarnTexture(size = 512): THREE.CanvasTexture {
+  const { c, ctx } = makeCanvas(size, size);
+  const r = rng(21);
+  ctx.fillStyle = "#8f1426";
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y += 2) {
+    const l = r();
+    ctx.fillStyle = l > 0.7 ? `rgba(255,150,150,${0.08 + r() * 0.12})` : `rgba(40,0,8,${0.1 + r() * 0.2})`;
+    ctx.fillRect(0, y, size, 1);
+  }
+  // a few gold zari threads in the wrap
+  for (let k = 0; k < 6; k++) {
+    ctx.fillStyle = "rgba(214,170,80,0.55)";
+    ctx.fillRect(0, Math.floor(r() * size), size, 1);
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.anisotropy = 8;
+  return tex;
+}
+
 export function createWoodTexture(size = 512): THREE.CanvasTexture {
   const { c, ctx } = makeCanvas(size, size);
   const r = rng(7);

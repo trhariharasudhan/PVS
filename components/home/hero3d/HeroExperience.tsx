@@ -37,7 +37,8 @@ d.setAttribute('data-hero3d','1');
 }catch(e){}})();`;
 
 function pickQuality(): QualitySettings {
-  if (isHeroCapture()) return QUALITY.high;
+  // frame rendering: full device pixel ratio so frames are sharp (render script sets the scale)
+  if (isHeroCapture()) return { ...QUALITY.high, dpr: [1, 3] };
   const w = window.innerWidth;
   if (w < 768) return QUALITY.low;
   if (w < 1280) return QUALITY.medium;

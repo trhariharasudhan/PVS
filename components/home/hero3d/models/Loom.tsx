@@ -96,6 +96,16 @@ function LoomFrame({ a }: { a: HeroAssets }) {
           <Beam size={[0.05, 0.05, 1.25]} position={[x, 1.05, -0.62]} rotation={[0.95, 0, 0]} material={a.woodDark} />
         </group>
       ))}
+      {/* Wooden pegs (dowels) through every post/rail joint, as on a hand-built frame */}
+      {[-X_POST, X_POST].map((x) =>
+        [Z_BACK, Z_FRONT].map((z) =>
+          [1.82, 0.25].map((y) => (
+            <mesh key={`peg${x}${z}${y}`} position={[x + Math.sign(x) * 0.047, y, z]} rotation={[0, 0, Math.PI / 2]} material={a.woodDark} castShadow>
+              <cylinderGeometry args={[0.013, 0.013, 0.02, 12]} />
+            </mesh>
+          )),
+        ),
+      )}
       {/* Top cross beams */}
       <Beam size={[LOOM.width + 0.16, 0.09, 0.09]} position={[0, 1.88, -0.15]} material={a.wood} />
       <Beam size={[LOOM.width + 0.16, 0.08, 0.08]} position={[0, 1.88, PIVOT_Z]} material={a.wood} />

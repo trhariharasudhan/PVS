@@ -27,6 +27,8 @@ import {
   Menu,
   X,
   ExternalLink,
+  Inbox,
+  MessagesSquare,
   ShieldCheck,
   Loader2,
 } from "lucide-react";
@@ -103,6 +105,20 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       href: "/admin",
       icon: LayoutDashboard,
       active: pathname === "/admin",
+      enabled: true,
+    },
+    {
+      name: "Saree Requests",
+      href: "/admin/requests",
+      icon: Inbox,
+      active: pathname.startsWith("/admin/requests"),
+      enabled: true,
+    },
+    {
+      name: "Messages",
+      href: "/admin/messages",
+      icon: MessagesSquare,
+      active: pathname.startsWith("/admin/messages"),
       enabled: true,
     },
     {

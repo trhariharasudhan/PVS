@@ -8,6 +8,7 @@ import {
   createStudioFloorTexture,
   createSareeTextures,
   createWoodTexture,
+  createYarnTexture,
   ensureFonts,
   resolveFontFamily,
 } from "./textures";
@@ -37,7 +38,10 @@ export interface HeroAssets {
 }
 
 function build(quality: QualitySettings, serif: string, sans: string): HeroAssets {
-  const woodTex = createWoodTexture(512);
+  const woodTex = createWoodTexture(1024);
+  woodTex.anisotropy = 8;
+  const yarnTex = createYarnTexture(512);
+  yarnTex.repeat.set(1, 6);
   const saree = createSareeTextures(quality.textureSize, undefined, serif, sans);
   const loomMap = saree.map.clone();
   const loomOrm = saree.orm.clone();
@@ -60,11 +64,12 @@ function build(quality: QualitySettings, serif: string, sans: string): HeroAsset
   };
 
   const a: Omit<HeroAssets, "disposables"> = {
-    wood: new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.62, metalness: 0.02 }),
-    woodDark: new THREE.MeshStandardMaterial({ map: woodTex, color: "#8a6650", roughness: 0.7 }),
+    // the grain texture doubles as a bump map so polished teak catches the light along the grain
+    wood: new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.9, roughness: 0.55, metalness: 0.02 }),
+    woodDark: new THREE.MeshStandardMaterial({ map: woodTex, bumpMap: woodTex, bumpScale: 0.9, color: "#8a6650", roughness: 0.66 }),
     metal: new THREE.MeshStandardMaterial({ color: "#b8afa5", metalness: 0.85, roughness: 0.3 }),
     brass: new THREE.MeshStandardMaterial({ color: PALETTE.antiqueGold, metalness: 0.9, roughness: 0.28 }),
-    yarn: new THREE.MeshStandardMaterial({ color: "#9b1629", roughness: 0.42, emissive: "#22030a" }),
+    yarn: new THREE.MeshStandardMaterial({ map: yarnTex, bumpMap: yarnTex, bumpScale: 0.4, roughness: 0.4, emissive: "#22030a" }),
     silk: new THREE.MeshPhysicalMaterial({ ...silkParams, map: saree.map, roughnessMap: saree.orm, metalnessMap: saree.orm }),
     // on the loom the cloth is seen close and at grazing angles under the key light: less sheen
     loomSilk: new THREE.MeshPhysicalMaterial({ ...silkParams, sheen: 0.35, envMapIntensity: 0.7, map: loomMap, roughnessMap: loomOrm, metalnessMap: loomOrm }),
@@ -79,7 +84,7 @@ function build(quality: QualitySettings, serif: string, sans: string): HeroAsset
     floor: new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.82, metalness: 0 }),
   };
 
-  const textures = [woodTex, saree.map, saree.orm, loomMap, loomOrm, floorTex, bag.map, bag.orm];
+  const textures = [woodTex, yarnTex, saree.map, saree.orm, loomMap, loomOrm, floorTex, bag.map, bag.orm];
   return { ...a, disposables: [...Object.values(a), ...textures] };
 }
 

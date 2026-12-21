@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PalluField, SareeBand } from "@/components/ui/SareeBand";
 import { ArrowUpRight, Store, Users } from "lucide-react";
 import { FOUNDER, ORDER_TERMS, visible } from "@/data/business";
 import { Reveal, SplitWords } from "@/components/motion/Reveal";
@@ -105,8 +106,10 @@ export function ProblemsSection() {
   const h = t.home;
   return (
     <section className="relative bg-heritage-brown-950 bg-weave-dark text-ivory-50 overflow-hidden">
-      <KovilBorder className="w-full h-3 text-gold-500/40" count={80} />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
+      {/* a korvai border opens the section, the field behind it reads like a pallu */}
+      <SareeBand colour="green" motif="peacock" teeth="bottom" />
+      <PalluField motif="elephant" />
+      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 sm:py-32">
         <div className="max-w-3xl">
           <Eyebrow dark>{h.problemsEyebrow}</Eyebrow>
           <Reveal variant="words" as="h2" className="mt-5 font-serif text-4xl sm:text-6xl font-medium leading-[1.02]">

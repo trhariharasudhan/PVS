@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SareeBand } from "@/components/ui/SareeBand";
 import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { KovilBorder } from "@/components/ui/Ornament";
@@ -40,7 +41,8 @@ export function Footer() {
 
   return (
     <footer className="relative bg-heritage-brown-950 text-ivory-200 overflow-hidden">
-      <KovilBorder className="w-full h-3 text-gold-500/50" count={80} />
+      {/* every page ends on a woven border, like the end of a silk saree */}
+      <SareeBand colour="arakku" motif="elephant" teeth="bottom" height={72} />
 
       {/* Closing CTA */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-14 grid lg:grid-cols-12 gap-10 items-end border-b border-ivory-200/10">

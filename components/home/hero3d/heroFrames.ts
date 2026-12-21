@@ -10,6 +10,6 @@ export interface FrameSet {
 }
 
 export const HERO_FRAMES: { desktop: FrameSet; mobile: FrameSet } = {
-  desktop: { count: 240, path: "/hero/desktop", ext: "webp" },
-  mobile: { count: 160, path: "/hero/mobile", ext: "webp" },
+  desktop: { count: 150, path: "/hero/v2/desktop", ext: "webp" },
+  mobile: { count: 96, path: "/hero/v2/mobile", ext: "webp" },
 };

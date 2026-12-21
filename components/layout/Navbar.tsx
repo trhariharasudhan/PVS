@@ -28,13 +28,12 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const lastY = useRef(0);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const menuPanel = useRef<HTMLDivElement>(null);
 
-  // Shrink after scrolling; hide while scrolling down, reveal on scroll up.
-  // On the home page the navbar stays out of the way for the whole 3D story: visible at the
-  // very top, hidden once the story starts scrolling, back as soon as the story ends.
+  // The navbar always stays on screen (shrinks a little after scrolling).
+  // Only exception: on the home page it slides away while the hero story is playing, and
+  // comes back the moment the story ends.
   useEffect(() => {
     const onScroll = () => {
       const y = window.scrollY;
@@ -42,21 +41,10 @@ export function Navbar() {
       const story = document.querySelector<HTMLElement>("[data-hero-story]");
       if (story && story.offsetHeight > 0) {
         const end = story.offsetTop + story.offsetHeight - window.innerHeight;
-        if (y > 12 && y < end - 4) {
-          setHidden(true);
-          lastY.current = y;
-          return;
-        }
-        if (y <= 12 || y < end + window.innerHeight) {
-          // top of the page, or just after the story ended: show it again
-          setHidden(false);
-          lastY.current = y;
-          return;
-        }
+        setHidden(y > 12 && y < end - 4);
+        return;
       }
-      setHidden(y > 160 && y > lastY.current + 4);
-      if (y < lastY.current - 4) setHidden(false);
-      lastY.current = y;
+      setHidden(false);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });

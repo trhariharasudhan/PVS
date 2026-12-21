@@ -1,4 +1,5 @@
 import { HeroExperience } from "@/components/home/hero3d/HeroExperience";
+import { SareeBand } from "@/components/ui/SareeBand";
 import {
   AudienceSection,
   CraftMarquee,
@@ -28,6 +29,7 @@ export default function HomePage() {
         <ProblemsSection />
         {/* Families (retail) vs boutiques & wholesale */}
         <AudienceSection />
+        <SareeBand colour="arakku" motif="mango" />
         {/* Founder journey teaser (unconfirmed facts hidden in production) */}
         <FounderTeaser />
         {/* Quick answers to the most common questions */}

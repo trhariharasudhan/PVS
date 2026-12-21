@@ -85,6 +85,7 @@ export function HeroFrames({ progress, onReady }: { progress: ProgressStore; onR
         canvas.width = w;
         canvas.height = h;
         lastDrawn = -1;
+        lastKey = "";
       }
       const s = pickSet();
       if (s !== set) {
@@ -102,13 +103,7 @@ export function HeroFrames({ progress, onReady }: { progress: ProgressStore; onR
       return -1;
     };
 
-    const draw = () => {
-      raf = requestAnimationFrame(draw);
-      const want = Math.round(Math.min(1, Math.max(0, progress.value)) * (set.count - 1));
-      const i = nearestLoaded(want);
-      if (i < 0 || i === lastDrawn) return;
-      const img = images[i];
-      if (!img) return;
+    const blit = (img: HTMLImageElement) => {
       // cover-fit, anchored to the centre
       const cw = canvas.width;
       const ch = canvas.height;
@@ -116,7 +111,31 @@ export function HeroFrames({ progress, onReady }: { progress: ProgressStore; onR
       const dw = img.naturalWidth * sc;
       const dh = img.naturalHeight * sc;
       ctx.drawImage(img, (cw - dw) / 2, (ch - dh) / 2, dw, dh);
-      lastDrawn = i;
+    };
+
+    let lastKey = "";
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      const f = Math.min(1, Math.max(0, progress.value)) * (set.count - 1);
+      const a = Math.floor(f);
+      const b = Math.min(set.count - 1, a + 1);
+      const t = f - a;
+      const ia = nearestLoaded(a);
+      if (ia < 0 || !images[ia]) return;
+      // blend the two neighbouring frames, so motion stays fluid between rendered frames
+      const ib = loaded[b] ? b : -1;
+      const alpha = ib >= 0 && ia === a ? Math.round(t * 16) / 16 : 0;
+      const key = `${ia}:${ib}:${alpha}:${canvas.width}`;
+      if (key === lastKey) return;
+      ctx.globalAlpha = 1;
+      blit(images[ia]!);
+      if (alpha > 0 && images[ib]) {
+        ctx.globalAlpha = alpha;
+        blit(images[ib]!);
+        ctx.globalAlpha = 1;
+      }
+      lastKey = key;
+      lastDrawn = ia;
     };
 
     resize();
