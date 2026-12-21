@@ -4,10 +4,20 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { MessageCircle, Send, Sparkles, X } from "lucide-react";
 import { getWhatsAppLink } from "@/config/site";
-import { KB, STARTERS, findAnswer, type KbEntry } from "@/lib/chat/knowledge";
+import { BOT_LINES, KB, RELATED, STARTERS, findAnswer, questionLang, smallTalk, type KbEntry } from "@/lib/chat/knowledge";
 import { useI18n } from "@/i18n/I18nProvider";
 
-type Msg = { from: "me" | "bot"; text: string; entry?: KbEntry; handoff?: boolean };
+type Msg = {
+  from: "me" | "bot";
+  text: string;
+  entry?: KbEntry;
+  /** language the answer was given in (Tamil if the question was typed in Tamil) */
+  lang?: "en" | "ta";
+  handoff?: boolean;
+  /** the question a WhatsApp hand-off should carry */
+  question?: string;
+  talk?: boolean;
+};
 
 /**
  * Small saree helper chat. Answers come only from PVS's written guide (lib/chat/knowledge.ts);
@@ -52,12 +62,16 @@ export function SareeHelper() {
   }, [open]);
 
   const ask = (q: string, entry?: KbEntry | null) => {
-    const found = entry ?? findAnswer(q);
-    setMsgs((m) => [
-      ...m,
-      { from: "me", text: q },
-      found ? { from: "bot", text: found.a[locale], entry: found } : { from: "bot", text: c.noAnswer, handoff: true },
-    ]);
+    // typed in Tamil script → answer in Tamil, even on the English site
+    const lang = entry ? locale : questionLang(q, locale);
+    const talk = entry ? null : smallTalk(q);
+    const found = entry ?? (talk ? null : findAnswer(q));
+    const reply: Msg = found
+      ? { from: "bot", text: found.a[lang], entry: found, lang }
+      : talk
+        ? { from: "bot", text: BOT_LINES[talk][lang], talk: true }
+        : { from: "bot", text: BOT_LINES.noAnswer[lang], handoff: true, question: q };
+    setMsgs((m) => [...m, { from: "me", text: q }, reply]);
   };
 
   const submit = (e: React.FormEvent) => {
@@ -68,8 +82,12 @@ export function SareeHelper() {
     ask(q);
   };
 
-  const lastQuestion = [...msgs].reverse().find((m) => m.from === "me")?.text ?? "";
-  const starters = STARTERS.map((id) => KB.find((k) => k.id === id)).filter(Boolean) as KbEntry[];
+  const byId = (id: string) => KB.find((k) => k.id === id);
+  const starters = STARTERS.map(byId).filter(Boolean) as KbEntry[];
+  // follow-up chips: related to the last answer, never one already asked
+  const asked = new Set(msgs.map((m) => m.entry?.id).filter(Boolean));
+  const lastEntry = [...msgs].reverse().find((m) => m.entry)?.entry;
+  const followUps = ((lastEntry ? RELATED[lastEntry.id] ?? [] : STARTERS).map(byId).filter((e) => e && !asked.has(e.id)) as KbEntry[]).slice(0, 3);
 
   return (
     <>
@@ -147,12 +165,12 @@ export function SareeHelper() {
                   <p>{m.text}</p>
                   {m.entry?.link && (
                     <Link href={m.entry.link.href} onClick={() => setOpen(false)} className="mt-2 inline-block text-xs font-semibold text-silk-red-700 underline">
-                      {m.entry.link.label[locale]} →
+                      {m.entry.link.label[m.lang ?? locale]} →
                     </Link>
                   )}
                   {m.handoff && (
                     <a
-                      href={getWhatsAppLink(`${t.common.whatsappHello}\n${lastQuestion}`)}
+                      href={getWhatsAppLink(`${t.common.whatsappHello}\n${m.question ?? ""}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-silk-red-700 underline"
@@ -165,9 +183,7 @@ export function SareeHelper() {
             )}
             {msgs.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">
-                {KB.filter((e) => !msgs.some((m) => m.entry?.id === e.id))
-                  .slice(0, 3)
-                  .map((e) => (
+                {(msgs[msgs.length - 1]?.talk ? starters.filter((e) => !asked.has(e.id)).slice(0, 4) : followUps).map((e) => (
                     <button
                       key={e.id}
                       type="button"

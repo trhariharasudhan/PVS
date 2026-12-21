@@ -39,7 +39,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "price",
-    keys: ["price", "cost", "rate", "how much", "budget", "quotation", "quote", "விலை", "எவ்வளவு", "vilai", "evlo", "evvalavu", "rate enna", "kammi"],
+    keys: ["price", "cost", "rate", "how much", "budget", "quotation", "quote", "விலை", "எவ்வளவு", "vilai", "evlo", "evvalavu", "rate enna", "kammi", "discount", "offer", "rate", "cost", "kammi", "koraichu"],
     q: { en: "What will my saree cost?", ta: "என் புடவைக்கு என்ன விலை?" },
     a: {
       en: "PVS fixes the price after seeing your design, silk type, silk % and zari grade — you don't have to guess a budget. You get a written quotation before anything is woven. For bulk and wholesale orders the price can be negotiated.",
@@ -66,7 +66,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "time",
-    keys: ["how long", "time", "days", "weeks", "when", "delivery date", "urgent", "நாள்", "எவ்வளவு நாள்", "eppo", "evlo naal", "urgent ah"],
+    keys: ["how long", "time", "days", "weeks", "when", "delivery date", "urgent", "நாள்", "எவ்வளவு நாள்", "எத்தனை நாள்", "எப்போது", "eppo", "evlo naal", "urgent ah"],
     q: { en: "How long does it take?", ta: "எவ்வளவு நாள் ஆகும்?" },
     a: {
       en: "It depends on the design and the season (wedding months are busy). We confirm the delivery date in writing with your quotation — tell us the date you need it by when you order, and we'll say honestly if it's possible.",
@@ -85,7 +85,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "pure-silk",
-    keys: ["pure silk", "original", "fake", "real silk", "silk mark", "burn test", "test", "தூய பட்டு", "ஒரிஜினல்", "போலி", "original ah", "pure ah"],
+    keys: ["pure silk", "original", "fake", "real silk", "silk mark", "burn test", "test", "தூய பட்டு", "தூய", "அசல்", "ஒரிஜினல்", "போலி", "original ah", "pure ah"],
     q: { en: "How do I know it's pure silk?", ta: "தூய பட்டு என்று எப்படித் தெரியும்?" },
     a: {
       en: "From us: the silk type, silk % and zari grade are written on your order — what we write is what we weave. In general: pure silk feels warm and smooth, and a pulled thread burns slowly with a burnt-hair smell and leaves crushable ash; artificial fibres melt into hard beads. When buying pure silk anywhere, look for the Silk Mark label.",
@@ -160,7 +160,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "delivery",
-    keys: ["delivery", "courier", "ship", "send", "outside", "abroad", "டெலிவரி", "அனுப்ப", "courier panna", "veetuku"],
+    keys: ["delivery", "courier", "ship", "send", "outside", "abroad", "டெலிவரி", "அனுப்ப", "courier panna", "veetuku", "deliver", "delivery", "ship", "shipping", "send to", "outside tamil nadu", "other city"],
     q: { en: "Do you deliver?", ta: "டெலிவரி செய்வீர்களா?" },
     a: {
       en: "Yes — collect it from the workshop, or we arrange delivery to your home or store. The saree is folded into a PVS box and packed in a bag. Delivery terms are confirmed with the quotation.",
@@ -169,7 +169,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "track",
-    keys: ["track", "status", "where is my", "reference", "ref", "நிலை", "எங்கே", "status enna"],
+    keys: ["track", "status", "where is my", "reference", "ref", "நிலை", "எங்கே", "status enna", "track order", "order status", "my order", "where is my order", "status"],
     q: { en: "Where is my order?", ta: "என் ஆர்டர் எங்கே இருக்கிறது?" },
     a: {
       en: "Use your reference code (like PVS-7KQ2MX) and phone number on the Order Status page, or ask us on WhatsApp for a progress photo from the loom.",
@@ -179,7 +179,7 @@ export const KB: KbEntry[] = [
   },
   {
     id: "visit",
-    keys: ["visit", "address", "location", "where", "come", "direction", "map", "timing", "hours", "open", "முகவரி", "எங்கே", "வருகை", "neril", "address enna", "location enna"],
+    keys: ["visit", "address", "location", "where", "come", "direction", "map", "timing", "hours", "open", "முகவரி", "எங்கே", "வருகை", "neril", "address enna", "location enna", "contact", "contact number", "phone", "phone number", "mobile", "call you", "number", "address", "location", "workshop", "ungal number"],
     q: { en: "Where are you? Can I visit?", ta: "நீங்கள் எங்கே? நேரில் வரலாமா?" },
     a: {
       en: "Yes! Raaja Veedhi, Panjakalipatti, Kalipatti, Salem district, Tamil Nadu 636455. Monday–Saturday, 9 AM – 8 PM. Please call or WhatsApp before coming, and bring photos of designs you like.",
@@ -229,12 +229,77 @@ export const KB: KbEntry[] = [
   },
 ];
 
+/** What to suggest next after an answer (most natural follow-ups first). */
+export const RELATED: Record<string, string[]> = {
+  "how-order": ["price", "confirm", "time"],
+  price: ["payment", "minimum", "wholesale"],
+  payment: ["confirm", "time", "track"],
+  confirm: ["payment", "time", "track"],
+  time: ["delivery", "track", "occasion"],
+  minimum: ["wholesale", "price", "time"],
+  "pure-silk": ["zari", "silk-types", "care"],
+  "silk-types": ["pure-silk", "zari", "price"],
+  zari: ["pure-silk", "care", "price"],
+  care: ["pure-silk", "zari", "length"],
+  motifs: ["borders", "colour", "regions"],
+  borders: ["motifs", "colour", "how-order"],
+  colour: ["motifs", "borders", "how-order"],
+  length: ["care", "how-order", "price"],
+  delivery: ["track", "time", "payment"],
+  track: ["delivery", "visit", "time"],
+  visit: ["how-order", "about", "wholesale"],
+  about: ["visit", "regions", "how-order"],
+  regions: ["motifs", "occasion", "how-order"],
+  occasion: ["time", "regions", "price"],
+  wholesale: ["minimum", "price", "payment"],
+};
+
+export type SmallTalk = "greet" | "thanks" | "bye";
+
+/** Greetings and thank-yous get a friendly reply instead of "I don't know". */
+export function smallTalk(question: string): SmallTalk | null {
+  const q = ` ${normalise(question)} `;
+  const has = (ws: string[]) => ws.some((w) => q.includes(` ${w} `));
+  if (normalise(question).split(" ").length > 4) return null;
+  if (has(["thanks", "thank you", "thank u", "thx", "nandri", "நன்றி", "super", "ok thanks"])) return "thanks";
+  if (has(["bye", "see you", "poitu varen", "போய் வருகிறேன்"])) return "bye";
+  if (has(["hi", "hello", "hey", "hai", "vanakkam", "வணக்கம்", "good morning", "good evening", "namaste"])) return "greet";
+  return null;
+}
+
+/** Answer in Tamil when the customer types in Tamil script, whatever the site language is. */
+export function questionLang(question: string, fallback: Lang): Lang {
+  return /[\u0B80-\u0BFF]/.test(question) ? "ta" : fallback;
+}
+
 /** Suggested first questions shown as chips. */
 export const STARTERS = ["how-order", "price", "payment", "pure-silk", "care", "occasion"];
 
 function normalise(s: string) {
-  return s.toLowerCase().replace(/[?!.,;:()"'’]/g, " ").replace(/\s+/g, " ").trim();
+  return (
+    s
+      .toLowerCase()
+      .replace(/[?!.,;:()"'’]/g, " ")
+      // Tamil: drop the pulli (virama) so "நாள்" also matches "நாளில்", "விலை" matches "விலையை"
+      .replace(/\u0BCD/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+  );
 }
+
+/** The helper's own lines, in both languages (used in the language the customer typed). */
+export const BOT_LINES: Record<"greet" | "thanks" | "bye" | "noAnswer", Record<Lang, string>> = {
+  greet: {
+    en: "Vanakkam! 🙏 What would you like to know — price, silk, zari, how to order, or how long it takes?",
+    ta: "வணக்கம்! 🙏 என்ன தெரிந்துகொள்ள வேண்டும் — விலை, பட்டு, ஜரிகை, ஆர்டர் செய்யும் முறை, அல்லது எத்தனை நாள் ஆகும்?",
+  },
+  thanks: { en: "You're welcome! Anything else about your saree, just ask.", ta: "மகிழ்ச்சி! உங்கள் புடவை பற்றி வேறு ஏதாவது இருந்தால் கேளுங்கள்." },
+  bye: { en: "Thank you for visiting PVS Silks. Vanakkam!", ta: "PVS சில்க்ஸுக்கு வந்ததற்கு நன்றி. வணக்கம்!" },
+  noAnswer: {
+    en: "I don't have a written answer for that yet — please ask the PVS team directly on WhatsApp, they reply in Tamil or English.",
+    ta: "இதற்கு எழுதப்பட்ட பதில் என்னிடம் இன்னும் இல்லை — PVS குழுவிடம் WhatsApp-ல் நேரடியாகக் கேளுங்கள், தமிழிலோ ஆங்கிலத்திலோ பதில் தருவார்கள்.",
+  },
+};
 
 /** Best matching entry for a free-text question, or null. Longer keyword hits weigh more. */
 export function findAnswer(question: string): KbEntry | null {
@@ -246,7 +311,8 @@ export function findAnswer(question: string): KbEntry | null {
       const key = normalise(k);
       if (!key) continue;
       if (q.includes(` ${key} `)) score += 2 + key.length / 6;
-      else if (key.length >= 4 && q.includes(key)) score += 1 + key.length / 10; // Tamil suffixes, plurals
+      // partial match catches plurals and Tamil case endings (நாள் → நாளில், விலை → விலையை)
+      else if ((key.length >= 4 || (key.length >= 3 && /[\u0B80-\u0BFF]/.test(key))) && q.includes(key)) score += 1 + key.length / 10;
     }
     if (score > 0 && (!best || score > best.score)) best = { e, score };
   }

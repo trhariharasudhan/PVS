@@ -88,10 +88,10 @@ export const en = {
     scenes: {
       loom: { eyebrow: "PVS SILKS • Salem, Tamil Nadu", title: "Where Tradition Begins", body: "Every thread carries a story." },
       threads: { eyebrow: "Step 01 — Warp", title: "Silk, Thread by Thread", body: "Silk warp is wound on the warp roller, carried over the back beam and drawn through the heddles and the reed, thread by thread." },
-      weaving: { eyebrow: "Step 02 — Weaving", title: "Woven on the Loom", body: "A treadle lifts one heddle shaft, the shuttle passes through the open warp, the beater packs the thread home — and “PVS SILKS” appears in the cloth, pick by pick." },
+      weaving: { eyebrow: "Step 02 — Weaving", title: "Woven on the Loom", body: "Punched cards on the jacquard lift the border threads one design line at a time, while the shuttle and beater weave the body — pick by pick." },
       saree: { eyebrow: "Step 03 — Finish", title: "Pure Silk. Gold Zari.", body: "A finished pattu saree with a temple border, peacock row and a grand elephant pallu." },
-      brand: { eyebrow: "The Mark of PVS", title: "PVS SILKS — Parampariyam • Vannam • Silk", body: "Heritage • Colour • Silk — woven into the saree in gold zari." },
-      packaging: { eyebrow: "Step 04 — Dispatch", title: "Folded With Care", body: "Folded by hand the PVS way — gently, no pins or clips, zari never pressed into a sharp crease — then laid in a PVS box with tissue and placed in our bag." },
+      brand: { eyebrow: "The PVS Promise", title: "PVS SILKS — Parampariyam • Vannam • Silk", body: "Parampariyam (heritage), Vannam (colour) and pure Silk — what every PVS saree is made of." },
+      packaging: { eyebrow: "Step 04 — Dispatch", title: "Folded With Care", body: "Folded by hand the PVS way — gently, no pins or clips, zari never pressed into a sharp crease — then laid in a box with tissue and placed in our bag." },
       final: { eyebrow: "Woven to order", title: "Crafted With Tradition.", body: "From the loom to your legacy. Discover the art of traditional silk weaving with PVS." },
     },
     foldSteps: ["Spread & align", "First lengthwise fold", "Second lengthwise fold", "Accordion folds, 10–12 inch", "Pallu on top", "Square the shape", "Quality check"],
