@@ -155,7 +155,8 @@ export function HeroScrollStory({ quality, onFatal }: Props) {
               const c = t.hero.scenes[id];
               const isFinal = id === "final";
               const isBrand = id === "brand";
-              const Heading = i === 0 ? "h1" : "h2";
+              // the page h1 lives in the static hero (server HTML); story titles are h2 so there is one h1
+              const Heading = "h2";
               return (
                 <div
                   key={id}

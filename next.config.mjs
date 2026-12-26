@@ -24,6 +24,15 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // staff areas never in search results
+        source: '/:area(admin|portal)/:path*',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
+        source: '/:area(admin|portal)',
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }],
+      },
+      {
         // pre-rendered hero frames: cache for a year (rename the folder when frames change)
         source: '/hero/:path*',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],

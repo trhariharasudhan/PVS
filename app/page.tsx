@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { HeroExperience } from "@/components/home/hero3d/HeroExperience";
 import { SareeBand } from "@/components/ui/SareeBand";
 import {
@@ -10,6 +11,8 @@ import {
   ProblemsSection,
   TrendsSection,
 } from "@/components/sections/HomeSections";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   return (

@@ -110,10 +110,12 @@ export function Footer() {
             <Phone className="w-4 h-4 mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
             {b.phoneDisplay}
           </a>
-          <a href={`mailto:${b.email}`} className="flex gap-2 hover:text-gold-300 break-all">
-            <Mail className="w-4 h-4 mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
-            {b.emailDisplay}
-          </a>
+          {b.email && (
+            <a href={`mailto:${b.email}`} className="flex gap-2 hover:text-gold-300 break-all">
+              <Mail className="w-4 h-4 mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
+              {b.emailDisplay}
+            </a>
+          )}
           <p className="flex gap-2">
             <Clock className="w-4 h-4 mt-0.5 shrink-0 text-gold-400" aria-hidden="true" />
             {t.common.hours}
@@ -124,7 +126,10 @@ export function Footer() {
       <div className="border-t border-ivory-200/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-ivory-300/70">
           <p>© {year} PVS Silks · {b.owner} · {t.common.village}, {f.place}</p>
-          <p>{f.bottomRight}</p>
+          <p className="flex flex-wrap items-center gap-x-3">
+            <span>{f.bottomRight}</span>
+            <Link href="/privacy" className="underline underline-offset-2 hover:text-gold-300">{t.privacy.footerLink}</Link>
+          </p>
         </div>
       </div>
     </footer>

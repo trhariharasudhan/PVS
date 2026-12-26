@@ -133,14 +133,15 @@ function summaryText(s: FormState, t: Dict, ref?: string) {
   const motif = (m?: MotifId | null) => (m ? o.motifs[m] : o.motifs.none);
   const lines = [
     ref ? fmt(w.headerRef, { ref }) : w.header,
-    `• ${s.sareeType ? o.sareeTypes[s.sareeType] : "—"} × ${s.quantity}${s.occasion ? ` (${o.occasions[s.occasion]})` : ""}`,
+    // only lines the visitor has actually filled in (no "—" or empty "Name:" in the message)
+    s.sareeType ? `• ${o.sareeTypes[s.sareeType]} × ${s.quantity}${s.occasion ? ` (${o.occasions[s.occasion]})` : ""}` : "",
     `• ${w.design}: ${o.borderStyles[d.borderStyle].label} (${motif(d.borderMotif)}) · ${o.bodyPatterns[d.bodyPattern].label} (${motif(d.bodyMotif)}) · ${o.palluStyles[d.palluStyle].label} (${motif(d.palluMotif)})`,
     `• ${w.colours}: ${swatchName(t, d.body)} / ${swatchName(t, d.border)}${d.borderStyle === "gangaJamuna" && d.border2 ? ` + ${swatchName(t, d.border2)}` : ""} / ${swatchName(t, d.pallu)}`,
     `• ${w.silk}: ${o.silkTypes[s.silk].label}${s.silk !== "notSure" ? ` (${pct}%)` : ""}`,
     `• ${w.zari}: ${o.zariTypes[s.zari].label}`,
     s.needed_by ? `• ${w.neededBy}: ${s.needed_by}` : "",
     s.notes ? `• ${w.notes}: ${s.notes}` : "",
-    `• ${w.name}: ${s.contact_name}${s.city ? `, ${s.city}` : ""}`,
+    s.contact_name ? `• ${w.name}: ${s.contact_name}${s.city ? `, ${s.city}` : ""}` : "",
   ];
   return lines.filter(Boolean).join("\n");
 }

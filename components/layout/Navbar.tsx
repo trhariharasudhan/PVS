@@ -127,7 +127,7 @@ export function Navbar() {
             }`}
           >
             {/* Wordmark */}
-            <Link href="/" className="group flex items-baseline gap-2 shrink-0" aria-label="PVS Silks — home">
+            <Link href="/" className="group flex items-baseline gap-2 shrink-0" title="PVS Silks — home">
               <span className="font-serif text-2xl sm:text-[1.7rem] font-semibold tracking-[0.08em] text-heritage-brown-950">PVS</span>
               <span className="flex flex-col leading-none">
                 <span className="text-[10px] font-semibold tracking-[0.32em] text-silk-red-700">SILKS</span>

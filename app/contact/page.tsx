@@ -19,7 +19,7 @@ export default function ContactPage() {
   const cards = [
     { icon: Phone, title: c.callTitle, body: b.phoneDisplay, href: `tel:+${b.phoneNumeric}`, external: false },
     { icon: MessageCircle, title: c.whatsappTitle, body: c.whatsappBody, href: getWhatsAppLink(t.common.whatsappHello), external: true },
-    { icon: Mail, title: c.emailTitle, body: b.emailDisplay, href: `mailto:${b.email}`, external: false },
+    ...(b.email ? [{ icon: Mail, title: c.emailTitle, body: b.emailDisplay, href: `mailto:${b.email}`, external: false }] : []),
     { icon: Clock, title: c.hoursTitle, body: t.common.hours, href: null, external: false },
   ];
 
@@ -32,7 +32,7 @@ export default function ContactPage() {
           <h1 className="mt-4 max-w-4xl font-serif text-5xl sm:text-7xl font-medium leading-[0.98] text-heritage-brown-950 text-balance">{c.title}</h1>
           <p className="mt-6 max-w-2xl text-lg text-heritage-brown-700 leading-relaxed">{c.intro}</p>
 
-          <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className={`mt-12 grid sm:grid-cols-2 gap-4 ${cards.length === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             {cards.map(({ icon: Icon, title, body, href, external }) => {
               const inner = (
                 <>

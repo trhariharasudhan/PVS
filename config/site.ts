@@ -12,7 +12,14 @@ export const siteConfig = {
   tagline: "Tradition Woven Into Every Saree",
   description:
     "PVS is a silk saree manufacturer in Panjakalipatti, Kalipatti, Salem district, Tamil Nadu. We weave pattu sarees to order — your colours, your design, your choice of silk and zari — for families, boutiques and wholesale buyers.",
-  url: process.env.NEXT_PUBLIC_SITE_URL || "https://pvssilks.com",
+  // Public address used for canonical links, sitemap and share previews. pvssilks.com is NOT
+  // registered (checked Dec 2026), so never default to it: use the env var, else Vercel's own
+  // production URL. Set NEXT_PUBLIC_SITE_URL once a real domain is bought and connected.
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ||
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "") ||
+    "https://pvs-silks.vercel.app",
   // public/og-image.png — drawn from brand colours (no stock photo)
   ogImage: "/og-image.png",
 
@@ -59,8 +66,10 @@ export const siteConfig = {
     phoneNumeric: "919965176136",
     whatsapp: "919965176136",
     whatsappDisplay: "+91 99651 76136",
-    email: "contact@pvssilks.com",
-    emailDisplay: "contact@pvssilks.com",
+    // No business email exists yet (pvssilks.com is not registered). Empty = hidden everywhere.
+    // Set NEXT_PUBLIC_CONTACT_EMAIL to a real, checked inbox to show it.
+    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+    emailDisplay: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
     businessHours: "Monday - Saturday: 9:00 AM - 8:00 PM (IST)",
     gstinPlaceholder: process.env.NEXT_PUBLIC_BUSINESS_GSTIN || "",
     loomCountPlaceholder: "Dedicated Artisanal Looms",
@@ -80,10 +89,11 @@ export const siteConfig = {
 
   // Social & Channels
   social: {
-    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://instagram.com/pvssilks",
-    instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "@pvssilks",
-    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://facebook.com/pvssilks",
-    youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "https://youtube.com/@pvssilks",
+    // Only real, PVS-owned accounts (via env). Empty = not shown. Never guess a handle.
+    instagram: process.env.NEXT_PUBLIC_INSTAGRAM_URL || "",
+    instagramHandle: process.env.NEXT_PUBLIC_INSTAGRAM_HANDLE || "",
+    facebook: process.env.NEXT_PUBLIC_FACEBOOK_URL || "",
+    youtube: process.env.NEXT_PUBLIC_YOUTUBE_URL || "",
   },
 
   // WhatsApp Message Templates (Strictly following approved messaging)

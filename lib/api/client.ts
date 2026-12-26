@@ -2,13 +2,19 @@
  * Centralized REST API client for PVS Silk S Next.js Frontend.
  */
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL ||
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "http://localhost:8000/api/v1";
+const CONFIGURED_URL = process.env.NEXT_PUBLIC_API_URL || process.env.NEXT_PUBLIC_API_BASE_URL || "";
+const API_BASE_URL = CONFIGURED_URL || "http://localhost:8000/api/v1";
 
-/** Base URL of the FastAPI backend (no trailing slash). */
+/**
+ * Is a backend configured for this build? In production without NEXT_PUBLIC_API_URL we must
+ * NOT call localhost (that would hit the visitor's own computer) — calls fail fast instead,
+ * and every form falls back to WhatsApp with the visitor's details filled in.
+ */
+export const API_CONFIGURED = Boolean(CONFIGURED_URL) || process.env.NODE_ENV !== "production";
+
+/** Base URL of the FastAPI backend (no trailing slash). Throws (like a network error) if none is configured. */
 export function getApiBase(): string {
+  if (!API_CONFIGURED) throw new TypeError("Failed to fetch: online forms are not connected yet");
   return API_BASE_URL.replace(/\/+$/, "");
 }
 
@@ -32,7 +38,7 @@ export async function apiClient<T>(endpoint: string, options: RequestOptions = {
   const { params, headers, ...customConfig } = options;
 
   // Build Query String if params provided
-  let url = `${API_BASE_URL.replace(/\/+$/, "")}/${endpoint.replace(/^\/+/, "")}`;
+  let url = `${getApiBase()}/${endpoint.replace(/^\/+/, "")}`;
   if (params) {
     const searchParams = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {

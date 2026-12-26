@@ -14,6 +14,7 @@ export const en = {
     weave: { title: "What We Weave — Made-to-Order Silk Sarees", description: "Wedding pattu, traditional pattu, soft silk, silk cotton and group orders — woven to order by PVS in your colours, silk and zari." },
     craft: { title: "How We Weave — Silk Saree Making & Silk/Zari Guide", description: "How a silk saree is made, step by step, plus a plain-language guide to silk types, zari grades and saree care." },
     about: { title: "Our Story — Sathish Kumar & PVS", description: "How PVS grew from one weaver at one loom in Panjakalipatti, Salem district, into a silk saree manufacturer weaving for retailers and families." },
+    privacy: { title: "Privacy — how PVS uses your details", description: "What PVS Silks collects when you send an order or enquiry, why, who sees it, and how to ask us to delete it." },
     faq: { title: "Questions & Answers", description: "Answers about ordering a custom silk saree from PVS: minimum order, time, payment, delivery, silk & zari, care and visiting the workshop." },
     contact: { title: "Contact & Visit PVS", description: "Call, WhatsApp, email or visit the PVS weaving unit in Panjakalipatti, Salem district." },
     wholesale: { title: "Wholesale & Retailer Supply", description: "Silk sarees woven to your store's colours and designs, directly from the PVS weaving unit in Salem district." },
@@ -135,7 +136,7 @@ export const en = {
       { title: "Get your quotation", body: "We check what can be woven and send the price for your silk, silk % and zari — PVS fixes the price, so you don't have to guess a budget." },
       { title: "Double confirmation & 50% advance", body: "You confirm the quotation, then confirm again on the final colour sample / design photo. Pay 50% advance and weaving starts." },
       { title: "Woven on our looms", body: "Your warp is prepared, the design is set on the loom and your saree is woven pick by pick. Ask for progress photos any time." },
-      { title: "Balance & delivery", body: "Inspected, folded into a PVS box and packed. Pay the balance 50%, then collect it or we deliver to your door or store." },
+      { title: "Balance & delivery", body: "Inspected, folded, boxed and packed. Pay the balance 50%, then collect it or we deliver to your door or store." },
     ],
     problemsEyebrow: "Buying silk shouldn't be a gamble",
     problemsA: "The worries every saree buyer has —",
@@ -532,6 +533,21 @@ export const en = {
     today: "Today",
     workshopFacts: ["Years of weaving", "Looms in our workshop", "Skilled weavers"],
     learnedFrom: "Learned the craft of silk weaving hands-on, one loom at a time.",
+  },
+
+  privacy: {
+    eyebrow: "Privacy",
+    title: "How we use your details",
+    intro: "Plain words, no fine print. This covers what you share with PVS Silks through this website or on WhatsApp.",
+    footerLink: "Privacy",
+    sections: [
+      { h: "What we collect", p: "Only what you type into a form: your name, phone number, city, and the order details you choose (saree type, colours, design, quantity, photos you upload, notes). For shops, also your shop name, GST number if you give it, and what you sell. We do not use advertising trackers." },
+      { h: "Why we collect it", p: "To reply to you, give you a price, weave your order and update you on it. Nothing else. We never sell or rent your details to anyone." },
+      { h: "Who sees it", p: "Only the PVS team that handles your order. If you choose WhatsApp, your message goes through WhatsApp (Meta) like any WhatsApp chat. Our website runs on Vercel, and order data is stored on a secured database service; they store it for us and do not use it." },
+      { h: "How long we keep it", p: "As long as your order or enquiry is open, and after that only as long as we need it for billing, GST records or a later re-order." },
+      { h: "Your choice", p: "Ask us anytime — by call or WhatsApp — to see, correct or delete your details, and we will do it. You can also send everything on WhatsApp instead of using the forms." },
+    ],
+    updated: "Last updated: December 2026",
   },
 
   faq: {
