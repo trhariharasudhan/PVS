@@ -70,7 +70,7 @@ def test_weak_or_default_secret_key_rejection():
     assert val_default.validate_secret_key_entropy()["status"] == InfraCheckStatus.PENDING.value
 
     # Short secret
-    val_short = InfrastructureProductionValidator(env_override={"SECRET_KEY": "short-secret-key-12345"})
+    val_short = InfrastructureProductionValidator(env_override={"SECRET_KEY": "short-secret-key-12345"})  # gitleaks:allow (fake test value)
     assert val_short.validate_secret_key_entropy()["status"] == InfraCheckStatus.INVALID.value
 
     # Secret containing "insecure"

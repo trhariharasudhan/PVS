@@ -36,7 +36,7 @@ def test_sensitive_credential_redaction():
     sample_payload = {
         "user_email": "admin@pvssilks.com",
         "password": "SuperSecretPassword123!",
-        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy",
+        "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.dummy",  # gitleaks:allow (fake token, redaction test)
         "metadata": {
             "secret_key": "raw-hex-crypto-secret",
             "nested_list": [
