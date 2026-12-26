@@ -1,3 +1,5 @@
+import { API_CONFIGURED as ONLINE } from "@/lib/api/client";
+// ONLINE = order database connected. While false, orders go on WhatsApp and have no reference code.
 /**
  * PVS Saree Helper — the knowledge the on-site chat answers from.
  *
@@ -172,8 +174,12 @@ export const KB: KbEntry[] = [
     keys: ["track", "status", "where is my", "reference", "ref", "நிலை", "எங்கே", "status enna", "track order", "order status", "my order", "where is my order", "status"],
     q: { en: "Where is my order?", ta: "என் ஆர்டர் எங்கே இருக்கிறது?" },
     a: {
-      en: "Use your reference code (like PVS-7KQ2MX) and phone number on the Order Status page, or ask us on WhatsApp for a progress photo from the loom.",
-      ta: "உங்கள் குறிப்பு எண் (PVS-7KQ2MX போல) மற்றும் தொலைபேசி எண்ணை ஆர்டர் நிலை பக்கத்தில் உள்ளிடுங்கள், அல்லது வாட்ஸ்அப்பில் தறியிலிருந்து முன்னேற்றப் படம் கேளுங்கள்.",
+      en: ONLINE
+        ? "Use your reference code (like PVS-7KQ2MX) and phone number on the Order Status page, or ask us on WhatsApp for a progress photo from the loom."
+        : "Ask us on WhatsApp with your name — we will tell you where your saree is and can send a progress photo from the loom.",
+      ta: ONLINE
+        ? "உங்கள் குறிப்பு எண் (PVS-7KQ2MX போல) மற்றும் தொலைபேசி எண்ணை ஆர்டர் நிலை பக்கத்தில் உள்ளிடுங்கள், அல்லது வாட்ஸ்அப்பில் தறியிலிருந்து முன்னேற்றப் படம் கேளுங்கள்."
+        : "உங்கள் பெயருடன் வாட்ஸ்அப்பில் கேளுங்கள் — உங்கள் புடவை எந்த நிலையில் உள்ளது என்று சொல்லி, தறியிலிருந்து முன்னேற்றப் படமும் அனுப்புவோம்.",
     },
     link: { href: "/order-status", label: { en: "Order status", ta: "ஆர்டர் நிலை" } },
   },

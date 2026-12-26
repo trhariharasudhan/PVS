@@ -119,7 +119,7 @@ export function Navbar() {
         {/* Main bar */}
         <div className="px-3 sm:px-5 pt-2">
           <nav
-            aria-label="Main"
+            aria-label={locale === "ta" ? "முதன்மை வழிசெலுத்தல்" : "Main"}
             className={`max-w-7xl mx-auto flex items-center justify-between gap-4 rounded-2xl border transition-all duration-500 ${
               scrolled
                 ? "bg-ivory-50/85 backdrop-blur-xl border-gold-400/30 shadow-[0_8px_30px_-12px_rgba(43,24,18,0.35)] px-4 sm:px-5 py-2.5"

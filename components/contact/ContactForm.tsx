@@ -6,6 +6,8 @@ import { getWhatsAppLink } from "@/config/site";
 import { submitContact, isNetworkError } from "@/lib/api/contact";
 import { en } from "@/i18n/dictionaries/en";
 import { useI18n } from "@/i18n/I18nProvider";
+import { API_CONFIGURED } from "@/lib/api/client";
+import { WhatsAppSent, openWhatsApp } from "@/components/ui/WhatsAppSent";
 
 const TOPICS = ["custom", "wholesale", "visit", "existing", "other"] as const;
 type Topic = (typeof TOPICS)[number];
@@ -21,6 +23,7 @@ export function ContactForm() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [failure, setFailure] = useState<string | null>(null);
+  const [waSent, setWaSent] = useState(false);
 
   const set = (k: keyof typeof f, v: string) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -38,6 +41,11 @@ export function ContactForm() {
     if (f.message.trim().length < 5) er.message = c.errMessage;
     setErrors(er);
     if (Object.values(er).some(Boolean)) return;
+    if (!API_CONFIGURED) {
+      openWhatsApp(getWhatsAppLink(waText));
+      setWaSent(true);
+      return;
+    }
     setState("sending");
     setFailure(null);
     try {
@@ -56,6 +64,8 @@ export function ContactForm() {
       setFailure(isNetworkError(err) ? t.common.serverDown : err instanceof Error ? err.message : t.common.serverDown);
     }
   };
+
+  if (waSent) return <WhatsAppSent href={getWhatsAppLink(waText)} />;
 
   if (state === "sent") {
     return (
@@ -120,8 +130,8 @@ export function ContactForm() {
         disabled={state === "sending"}
         className="inline-flex items-center gap-2 rounded-full bg-silk-red-700 hover:bg-heritage-brown-950 disabled:opacity-60 text-ivory-50 px-7 py-3.5 text-sm font-semibold transition-colors"
       >
-        {state === "sending" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
-        {state === "sending" ? t.common.sending : c.send}
+        {state === "sending" ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : API_CONFIGURED ? <Send className="w-4 h-4" aria-hidden="true" /> : <MessageCircle className="w-4 h-4" aria-hidden="true" />}
+        {state === "sending" ? t.common.sending : API_CONFIGURED ? c.send : t.common.sendWhatsapp}
       </button>
     </form>
   );

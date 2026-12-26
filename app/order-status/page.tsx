@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { API_CONFIGURED } from "@/lib/api/client";
 import { OrderStatusLookup } from "@/components/custom-order/OrderStatusLookup";
 import { getI18n } from "@/i18n/server";
 
@@ -15,9 +16,11 @@ export default function OrderStatusPage() {
       <section className="max-w-3xl mx-auto px-4 sm:px-6 pt-16 sm:pt-24 pb-24">
         <p className="text-xs font-semibold tracking-[0.3em] uppercase text-silk-red-700">{t.status.eyebrow}</p>
         <h1 className="mt-4 font-serif text-5xl sm:text-6xl font-medium leading-[1] text-heritage-brown-950">{t.status.title}</h1>
-        <p className="mt-5 text-heritage-brown-700">
-          {t.status.intro}
-        </p>
+        {API_CONFIGURED && (
+          <p className="mt-5 text-heritage-brown-700">
+            {t.status.intro}
+          </p>
+        )}
         <Suspense>
           <OrderStatusLookup />
         </Suspense>

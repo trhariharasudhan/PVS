@@ -13,6 +13,8 @@ import { PRESETS, PRESET_IDS, type PresetId } from "@/lib/saree/presets";
 import { REGION_DESIGNS, REGION_IDS, type RegionId } from "@/lib/saree/regions";
 import { en } from "@/i18n/dictionaries/en";
 import { fmt, useI18n } from "@/i18n/I18nProvider";
+import { API_CONFIGURED } from "@/lib/api/client";
+import { WhatsAppSent, openWhatsApp } from "@/components/ui/WhatsAppSent";
 import type { Dict } from "@/i18n/types";
 import { SareeFlat } from "@/components/saree/SareeFlat";
 import { MotifIcon } from "@/components/saree/MotifIcon";
@@ -506,7 +508,8 @@ function QuickOrder({ s, set, setDesign, errors, submitting, submitError, waFall
             </>
           ) : (
             <>
-              {t.order.sendRequest} <ArrowRight className="w-5 h-5" aria-hidden="true" />
+              {API_CONFIGURED ? t.order.sendRequest : t.common.sendWhatsapp}{" "}
+              {API_CONFIGURED ? <ArrowRight className="w-5 h-5" aria-hidden="true" /> : <MessageCircle className="w-5 h-5" aria-hidden="true" />}
             </>
           )}
         </button>
@@ -538,6 +541,7 @@ export function OrderBuilder() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [result, setResult] = useState<{ code: string } | null>(null);
+  const [waSent, setWaSent] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [drag, setDrag] = useState(false);
   const topRef = useRef<HTMLDivElement>(null);
@@ -622,6 +626,19 @@ export function OrderBuilder() {
       setErrors(e);
       return;
     }
+    if (!API_CONFIGURED) {
+      // Online orders are not connected yet: send the full order summary on WhatsApp (photos are attached there).
+      const href = getWhatsAppLink(`${summaryText(s, t)}${files.length ? `\n\n${t.order.attachNote}` : ""}`);
+      openWhatsApp(href);
+      setWaSent(href);
+      try {
+        localStorage.removeItem(DRAFT_KEY);
+      } catch {
+        /* ignore */
+      }
+      topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
     setSubmitting(true);
     setSubmitError(null);
     try {
@@ -641,6 +658,14 @@ export function OrderBuilder() {
       setSubmitting(false);
     }
   };
+
+  if (waSent) {
+    return (
+      <div ref={topRef} className="scroll-mt-28">
+        <WhatsAppSent href={waSent} />
+      </div>
+    );
+  }
 
   /* ---------------------------- success ---------------------------- */
   if (result) {
@@ -1093,7 +1118,8 @@ export function OrderBuilder() {
                 </>
               ) : (
                 <>
-                  {t.order.sendRequest} <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  {API_CONFIGURED ? t.order.sendRequest : t.common.sendWhatsapp}{" "}
+                  {API_CONFIGURED ? <ArrowRight className="w-4 h-4" aria-hidden="true" /> : <MessageCircle className="w-4 h-4" aria-hidden="true" />}
                 </>
               )}
             </button>

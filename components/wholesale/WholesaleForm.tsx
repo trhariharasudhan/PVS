@@ -6,6 +6,8 @@ import { getWhatsAppLink } from "@/config/site";
 import { submitWholesale, isNetworkError } from "@/lib/api/contact";
 import { en } from "@/i18n/dictionaries/en";
 import { useI18n } from "@/i18n/I18nProvider";
+import { API_CONFIGURED } from "@/lib/api/client";
+import { WhatsAppSent, openWhatsApp } from "@/components/ui/WhatsAppSent";
 
 const TYPES = ["shop", "boutique", "online", "distributor", "other"] as const;
 const QTYS = ["q10", "q25", "q50", "q100"] as const;
@@ -45,6 +47,7 @@ export function WholesaleForm() {
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const [waSent, setWaSent] = useState(false);
 
   const set = (k: keyof typeof f, v: string) => {
     setF((p) => ({ ...p, [k]: v }));
@@ -79,6 +82,12 @@ export function WholesaleForm() {
       document.getElementById(`wf-${Object.keys(er).find((k) => er[k])}`)?.focus();
       return;
     }
+    if (!API_CONFIGURED) {
+      // Online forms are not connected yet: hand the same details to WhatsApp instead of showing an error.
+      openWhatsApp(getWhatsAppLink(waText));
+      setWaSent(true);
+      return;
+    }
     setSending(true);
     setFailure(null);
     try {
@@ -110,6 +119,8 @@ export function WholesaleForm() {
       setSending(false);
     }
   };
+
+  if (waSent) return <WhatsAppSent href={getWhatsAppLink(waText)} />;
 
   if (done) {
     return (
@@ -229,8 +240,8 @@ export function WholesaleForm() {
         disabled={sending}
         className="inline-flex items-center gap-2 rounded-full bg-silk-red-700 hover:bg-heritage-brown-950 disabled:opacity-60 text-ivory-50 px-7 py-3.5 text-sm font-semibold transition-colors"
       >
-        {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />}
-        {sending ? t.common.sending : w.send}
+        {sending ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : API_CONFIGURED ? <Send className="w-4 h-4" aria-hidden="true" /> : <MessageCircle className="w-4 h-4" aria-hidden="true" />}
+        {sending ? t.common.sending : API_CONFIGURED ? w.send : t.common.sendWhatsapp}
       </button>
     </form>
   );

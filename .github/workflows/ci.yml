@@ -64,10 +64,10 @@ jobs:
 
       - name: Run Pytest Test Suite
         working-directory: ./backend
+        # The test suite sets up its own in-memory database (conftest.py). Do not inject
+        # DATABASE_URL / SECRET_KEY here: the production-readiness tests read them and expect defaults.
         env:
           ENVIRONMENT: test
-          SECRET_KEY: test_secret_key_minimum_32_characters_for_ci_pipeline_only
-          DATABASE_URL: sqlite+aiosqlite:///:memory:
         run: python -m pytest app/tests -v
 
   # ----------------------------------------------------------------------------
@@ -93,7 +93,6 @@ jobs:
       - name: Next.js Production Build
         env:
           NEXT_TELEMETRY_DISABLED: 1
-          NEXT_PUBLIC_API_URL: https://api.pvssilks.com/api/v1
         run: npm run build
 
   # ----------------------------------------------------------------------------

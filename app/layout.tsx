@@ -103,7 +103,8 @@ export default function RootLayout({
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    name: siteConfig.business.name,
+    name: "PVS Silks",
+    alternateName: siteConfig.business.name,
     description: siteConfig.description,
     image: `${siteConfig.url}${siteConfig.ogImage}`,
     url: siteConfig.url,
@@ -120,6 +121,17 @@ export default function RootLayout({
       postalCode: siteConfig.business.address.pincode,
       addressCountry: "IN",
     },
+    // Same hours and map shown on the Contact page.
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+        opens: "09:00",
+        closes: "20:00",
+      },
+    ],
+    hasMap: siteConfig.business.address.googleMapsUrl,
+    areaServed: "IN",
   };
 
   return (

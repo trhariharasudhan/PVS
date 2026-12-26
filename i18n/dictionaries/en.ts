@@ -1,3 +1,5 @@
+import { API_CONFIGURED as ONLINE } from "@/lib/api/client";
+// ONLINE = order database connected. While false, orders go on WhatsApp and have no reference code.
 /**
  * English dictionary — the master copy. `ta.ts` must have exactly the same shape
  * (TypeScript enforces it via the Dict type).
@@ -38,6 +40,12 @@ export const en = {
     continue: "Continue",
     send: "Send",
     sending: "Sending…",
+    sendWhatsapp: "Send on WhatsApp",
+    waSentTitle: "WhatsApp is open with your details",
+    waSentBody: "Press Send in WhatsApp and your message reaches PVS directly. If WhatsApp did not open, tap the button below.",
+    waOpenAgain: "Open WhatsApp",
+    statusOffline: "Online tracking is not switched on yet. Send us your name or order details on WhatsApp and we will tell you where your saree is.",
+    askStatusWhatsapp: "Ask on WhatsApp",
     toConfirm: "To confirm",
     openMenu: "Open menu",
     closeMenu: "Close menu",
@@ -173,7 +181,7 @@ export const en = {
     { problem: "Confusing zari grades", solution: "We explain pure, tested and silver-look zari in plain words before you decide — and the price of each." },
     { problem: "The colour came out different", solution: "Choose exact colours online, then approve a photo or colour swatch before weaving starts." },
     { problem: "“I can't explain the design I want”", solution: "Pick borders and motifs in our designer, or upload a photo. We'll tell you honestly what can be woven." },
-    { problem: "No updates, missed dates", solution: "A reference code to track your order, plus progress photos from the loom on WhatsApp." },
+    { problem: "No updates, missed dates", solution: ONLINE ? "A reference code to track your order, plus progress photos from the loom on WhatsApp." : "Ask anytime on WhatsApp for a progress photo straight from the loom." },
     { problem: "Middlemen markup", solution: "You order directly from the weaving unit in Salem district — no showroom margin in between." },
   ],
 
@@ -579,7 +587,7 @@ export const en = {
           { q: "Who decides the price?", a: "PVS does — after seeing your design, silk type, silk % and zari grade. You get it in writing on the quotation before anything is woven, so you never have to guess a budget. Bulk and wholesale prices can be negotiated." },
           { q: "What does “double confirmation” mean?", a: "We confirm your order twice before weaving: once on the quotation (design, silk, zari, colours, price), and once more on the final colour sample or design photo just before the warp goes on the loom." },
           { q: "Do you deliver?", a: "Yes — collect from the workshop or we arrange delivery to your home or store. Delivery terms are confirmed with your quotation." },
-          { q: "Can I track my order?", a: "Yes. You get a reference code when you order; check its status on the Track Order page, or ask us for a progress photo on WhatsApp." },
+          { q: "Can I track my order?", a: ONLINE ? "Yes. You get a reference code when you order; check its status on the Track Order page, or ask us for a progress photo on WhatsApp." : "Yes. Ask us on WhatsApp anytime and we will send you a progress photo from the loom." },
         ],
       },
       {
@@ -638,7 +646,7 @@ export const en = {
       "Share designs or pick from our design styles; we suggest silk and zari options for your price point.",
       "Receive a written quotation with materials, quantities and timeline.",
       "Approve samples or colour swatches, then production begins.",
-      "Dispatch as planned, with your order tracked by reference.",
+      ONLINE ? "Dispatch as planned, with your order tracked by reference." : "Dispatch as planned, with updates on WhatsApp.",
     ],
     sendList: "Helpful to send: photos of best-selling designs, your price range per saree, colours your customers ask for, and festival dates you're planning for.",
     formTitle: "Wholesale enquiry",

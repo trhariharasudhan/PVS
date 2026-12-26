@@ -6,6 +6,7 @@ import { Check, Loader2, MessageCircle } from "lucide-react";
 import { getCustomOrderStatus, type CustomOrderStatus } from "@/lib/api/customOrders";
 import { getWhatsAppLink } from "@/config/site";
 import { fmt, useI18n } from "@/i18n/I18nProvider";
+import { API_CONFIGURED } from "@/lib/api/client";
 
 /** Customer-facing order journey (cancelled is shown separately). */
 const JOURNEY = ["NEW", "CONTACTED", "DESIGN_REVIEW", "QUOTED", "CONFIRMED", "IN_PRODUCTION", "READY", "DELIVERED"] as const;
@@ -40,6 +41,23 @@ export function OrderStatusLookup() {
   const current = data ? JOURNEY.findIndex((k) => k === data.status) : -1;
   const input =
     "w-full rounded-xl border border-heritage-brown-200 bg-white px-4 py-3 text-sm focus:border-silk-red-600 focus:outline-none focus:ring-2 focus:ring-silk-red-600/20";
+
+  if (!API_CONFIGURED) {
+    // Tracking needs the order database; until it is connected, status is asked on WhatsApp.
+    return (
+      <div className="mt-10 rounded-3xl border border-heritage-brown-100 bg-white p-6 sm:p-8">
+        <p className="text-heritage-brown-700 leading-relaxed">{t.common.statusOffline}</p>
+        <a
+          href={getWhatsAppLink(ref ? `Hi PVS, status of my order ${ref}?` : "Hi PVS, I'd like to know the status of my saree order.")}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#25D366] hover:bg-[#1ebe5a] text-white px-6 py-3 text-sm font-semibold"
+        >
+          <MessageCircle className="w-4 h-4" aria-hidden="true" /> {t.common.askStatusWhatsapp}
+        </a>
+      </div>
+    );
+  }
 
   return (
     <div className="mt-10">

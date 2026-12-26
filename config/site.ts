@@ -68,8 +68,8 @@ export const siteConfig = {
     whatsappDisplay: "+91 99651 76136",
     // No business email exists yet (pvssilks.com is not registered). Empty = hidden everywhere.
     // Set NEXT_PUBLIC_CONTACT_EMAIL to a real, checked inbox to show it.
-    email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
-    emailDisplay: process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+    email: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
+    emailDisplay: process.env.NEXT_PUBLIC_BUSINESS_EMAIL || process.env.NEXT_PUBLIC_CONTACT_EMAIL || "",
     businessHours: "Monday - Saturday: 9:00 AM - 8:00 PM (IST)",
     gstinPlaceholder: process.env.NEXT_PUBLIC_BUSINESS_GSTIN || "",
     loomCountPlaceholder: "Dedicated Artisanal Looms",
